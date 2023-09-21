@@ -12,7 +12,7 @@ In `build.gradle.kts`:
 ```kotlin
 plugins {
   // Apply the plugin
-  id("xyz.jpenilla.run-paper") version "2.1.0"
+  id("xyz.jpenilla.run-paper") version "2.2.0"
 }
 
 tasks {
@@ -40,7 +40,7 @@ In `build.gradle.kts`:
 ```kotlin
 plugins {
   // Apply the plugin
-  id("xyz.jpenilla.run-velocity") version "2.1.0"
+  id("xyz.jpenilla.run-velocity") version "2.2.0"
 }
 
 tasks {
@@ -68,7 +68,7 @@ In `build.gradle.kts`:
 ```kotlin
 plugins {
   // Apply the plugin
-  id("xyz.jpenilla.run-waterfall") version "2.1.0"
+  id("xyz.jpenilla.run-waterfall") version "2.2.0"
 }
 
 tasks {
