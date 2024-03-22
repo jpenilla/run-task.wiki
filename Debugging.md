@@ -1,8 +1,9 @@
 # IntelliJ IDEA
 IntelliJ's Gradle integration allows running Gradle tasks with debugging out of the box, and it will automatically attach to the correct JVM.
 
-### Hotswap
-Using the JetBrains runtime we can take advantage of runtime code redefinition or "hot swapping" code.
+### Hot-swap
+Using the JetBrains runtime we can take advantage of runtime code redefinition or "hot-swapping" code.
+If you are using Shadow to relocate dependencies, you may need to disable relocations or create a separate artifact without relocations for hot-swap to work properly.
 
 `settings.gradle.kts`
 ```kotlin
