@@ -84,6 +84,9 @@ tasks {
 You can now run a Waterfall proxy simply by invoking the `runWaterfall` task!
 </details>
 
+## System properties
+The `xyz.jpenilla.run-task` system property will be set to `true` for runs.
+
 ## Downloading plugins
 
 run-task has the ability to automatically download plugins (for use in run tasks) from a variety of sources including GitHub Releases, [Modrinth](https://modrinth.com), [Hangar](https://hangar.papermc.io), and plain URLs.
