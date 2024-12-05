@@ -10,7 +10,7 @@ If you are using Shadow to relocate dependencies, you may need to disable reloca
 ```kotlin
 plugins {
   // add toolchain resolver
-  id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
+  id("org.gradle.toolchains.foojay-resolver-convention") version "0.9.0"
 }
 ```
 
