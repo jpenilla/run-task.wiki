@@ -1,7 +1,8 @@
 [![latest release](https://img.shields.io/gradle-plugin-portal/v/xyz.jpenilla.run-paper?label=latest%20release)](https://plugins.gradle.org/search?term=xyz.jpenilla.run-)
 
 Apply the plugin for the platform you want to run in `build.gradle.kts`, replacing `VERSION` with the latest release,
-and set the version of the server or proxy to run. Your plugin's jar is added to the run automatically.
+and set the version of the server or proxy to run. Your plugin's jar is added to the run automatically (see
+[[Plugins|Plugins#your-plugins-jar]]).
 
 ## Paper
 
@@ -17,14 +18,8 @@ tasks.runServer {
 
 Start the server with `./gradlew runServer`.
 
-Run Paper can also run [Folia](https://papermc.io/software/folia), Paper's multithreaded fork. To add a `runFolia`
-task, which runs the same Minecraft version as `runServer`:
-
-```kotlin
-runPaper.folia.registerTask()
-```
-
-Start it with `./gradlew runFolia`. See [[Folia]] for more options.
+Run Paper can also run [Folia](https://papermc.io/software/folia), Paper's multithreaded fork, with a `runFolia` task
+(see [[Folia]]).
 
 ## Velocity
 
@@ -79,6 +74,7 @@ the plugins as dependencies of your build logic, such as `buildSrc` or a convent
 
 ## Next steps
 
-- [[Configuring Run Tasks|Configuring-Run-Tasks]]: change how runs are set up, and add more run tasks
-- [[Downloading Plugins|Downloading-Plugins]]: add other plugins to your runs
+- [[Plugins]]: add other plugins to your runs
+- [[Servers]]: choose builds, and run your own server jar or forks
+- [[Run Tasks|Run-Tasks]]: run directories, Java version, server arguments and system properties, and more run tasks
 - [[Launch Scripts|Launch-Scripts]]: run servers without Gradle in between

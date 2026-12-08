@@ -119,7 +119,7 @@ starts:
 | `doLast { }` | After the server stops | **Before the server starts** | Doesn't run |
 
 So `doFirst` works for preparing files, like the bStats example in
-[[Configuring Run Tasks|Configuring-Run-Tasks#server-settings]], but `doLast` can't react to the server stopping. To do
+[[Run Tasks|Run-Tasks#preparing-files]], but `doLast` can't react to the server stopping. To do
 something after the server stops, run it after the script exits instead.
 
 ## AI coding agents
@@ -143,10 +143,14 @@ When the script runs Gradle, the run task does all of its usual preparation, the
 
 | File | Contents |
 | ---- | -------- |
-| `launch.sh` | The launcher the script runs. It changes to the run directory, applies the run task's environment changes, and `exec`s Java. |
+| `launch.sh` | The launcher the script runs. It changes to the run directory, applies the run task's environment changes, and `exec`s the run task's Java. |
 | `launch.args` | The Java arguments as a [Java argument file](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html#java-command-line-argument-files). On Windows, the launcher passes arguments through it. |
 
 These files are machine-specific and are rewritten on every run, so don't commit them.
+
+The server runs on the same Java as the run task: its `javaLauncher`, which is your project's Java toolchain if one is
+configured, otherwise the Java that Gradle runs on (see [[Run Tasks|Run-Tasks#java-version]]). Gradle resolves it when
+it prepares the launch, downloading it if toolchain auto-provisioning is set up, and the launch files point to it.
 
 Environment changes made by the run task (for example `environment("FOO", "bar")` or `environment.remove("FOO")`)
 are applied on top of the environment the script is started from.

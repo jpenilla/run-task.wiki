@@ -1,11 +1,11 @@
 **[[Home]]**
 
 - [[Getting Started|Getting-Started]]
-- [[Configuring Run Tasks|Configuring-Run-Tasks]]
-- [[Downloading Plugins|Downloading-Plugins]]
+- [[Plugins]]
+- [[Servers]]
+- [[Run Tasks|Run-Tasks]]
 - [[Folia]]
 - [[Launch Scripts|Launch-Scripts]]
 - [[Debugging]]
-- [[Advanced Configuration|Advanced-Configuration]]
 - [[Cookbook]]
 - [[Troubleshooting]]

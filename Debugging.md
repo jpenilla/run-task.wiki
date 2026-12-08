@@ -13,7 +13,8 @@ your IDE's remote debugging:
 ./gradlew runServer --debug-jvm
 ```
 
-[[Launch scripts|Launch-Scripts#debugging-and-jvm-options]] have `--debug`, `--debug-wait`, and `--debug-connect` options for the same.
+[[Launch scripts|Launch-Scripts#debugging-and-jvm-options]] have `--debug`, `--debug-wait`, and `--debug-connect`
+options for the same.
 
 ## Hot-swap
 
