@@ -7,7 +7,8 @@ stopping Gradle doesn't always stop the server cleanly.
 
 A launch script fixes this. It uses Gradle to bring everything up to date (your plugin jar, the server jar, downloaded
 plugins, etc.), then starts the server directly with `exec`, configured exactly as the run task would have run it.
-Console input goes straight to the server, and signals and exit codes behave as expected.
+Console input goes straight to the server, its output isn't passed through Gradle, and signals and exit codes behave
+as expected.
 
 ## Generating a script
 
