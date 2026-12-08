@@ -132,6 +132,8 @@ dependencies {
   "localPlugins"(project(":core"))
   // Or its shadow jar, if it uses Shadow:
   // "localPlugins"(project(":core", "shadowRuntimeElements"))
+  // Or its reobfuscated jar, if it uses paperweight-userdev and the server is older than 1.20.5:
+  // "localPlugins"(project(":core", "reobf"))
 }
 
 tasks.runServer {
