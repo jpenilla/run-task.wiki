@@ -145,26 +145,6 @@ So `doFirst` works for preparing files, like the bStats example in
 [[Run Tasks|Run-Tasks#preparing-files]], but `doLast` can't react to the server stopping. To do
 something after the server stops, run it after the script exits instead.
 
-## AI coding agents
-
-When an AI coding agent runs a run task through Gradle, the task logs a note pointing it to launch scripts. Agents are
-detected through the `AI_AGENT` environment variable or a vendor-specific one such as `CLAUDECODE`, `CODEX_THREAD_ID`,
-`GEMINI_CLI`, or `CURSOR_AGENT`. To change what happens, set the `xyz.jpenilla.run-task.agentGradleRun`
-[Gradle property](https://docs.gradle.org/current/userguide/build_environment.html#sec:project_properties):
-
-| Value | When an agent runs a run task through Gradle |
-| ----- | -------------------------------------------- |
-| `note` | The task logs a note pointing to launch scripts. This is the default. |
-| `allow` | The task runs as usual, without the note. |
-| `deny` | The task fails with a message pointing to launch scripts. |
-
-```properties
-# gradle.properties
-xyz.jpenilla.run-task.agentGradleRun=deny
-```
-
-Launch scripts work either way.
-
 ## How it works
 
 When the script runs Gradle, the run task does all of its usual preparation, then writes the launch files to
