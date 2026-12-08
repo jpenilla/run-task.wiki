@@ -9,9 +9,9 @@ On top of `JavaExec`'s own options, run tasks add these properties. The shorthan
 | -------- | --------- | ----------- |
 | `version` | `minecraftVersion(...)`, `velocityVersion(...)`, `waterfallVersion(...)` | The version to run, see [[Servers]]. |
 | `build` | `build(number)` | The build to run. Defaults to the latest, see [[Servers]]. |
-| `runClasspath` | `runJar(file)`, and `serverJar(file)` on `RunServer` | A server to run instead of downloading one, see [[Servers|Servers#your-own-server-jar]]. |
+| `runClasspath` | `runJar(file)`, and `serverJar(file)` on `RunServer` | A server to run instead of downloading one, see [Servers](Servers#your-own-server-jar). |
 | `pluginJars` | `pluginJars(...)` | Plugin jars to load, see [[Plugins]]. |
-| `downloadPlugins` | `downloadPlugins { ... }` | Plugins to download and load, see [[Plugins|Plugins#downloading-plugins]]. |
+| `downloadPlugins` | `downloadPlugins { ... }` | Plugins to download and load, see [Plugins](Plugins#downloading-plugins). |
 | `runDirectory` | `runDirectory(file)` | The directory to run in. Defaults to `run` in the project directory. Use this instead of `JavaExec`'s `workingDir`, which isn't a lazy property. |
 
 ### Paper options
@@ -84,8 +84,8 @@ tasks.runServer {
 }
 ```
 
-With a launch script, `doFirst` runs when the script prepares the launch, not with `--no-build` (see [[Launch
-Scripts|Launch-Scripts#dofirst-and-dolast]]).
+With a launch script, `doFirst` runs when the script prepares the launch, not with `--no-build`
+(see [[Launch Scripts|Launch-Scripts#dofirst-and-dolast]]).
 
 ## Java version
 

@@ -17,8 +17,10 @@ version by default.
 
 ## Checking for new builds
 
-When `build` is the latest build, run tasks check for a newer one at most once an hour. To change how often, set
-`updateCheckFrequency` to a number and a unit (`d`, `h`, `m`, or `s`):
+When `build` is the latest build, run tasks check for a newer one at most once an hour. To change how often, set the
+`xyz.jpenilla.run-task.updateCheckFrequency`
+[Gradle property](https://docs.gradle.org/current/userguide/build_environment.html#sec:project_properties) to a number
+and a unit (`d`, `h`, `m`, or `s`):
 
 ```properties
 # gradle.properties

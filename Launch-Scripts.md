@@ -40,6 +40,7 @@ build needs `gradlew` in its root directory.
 ./runServer.sh -- --port 25566      # arguments after -- go to the server
 ./runServer.sh --no-build           # skip Gradle and reuse the last prepared launch
 ./runServer.sh --prepare            # only build and prepare, then exit
+./runServer.sh --help               # list all options
 ```
 
 Each place the script starts something has its own way to pass it extra arguments:
@@ -107,6 +108,9 @@ On Windows, the server needs Java 9 or newer; with Java 8, preparing the launch 
 Git Bash rewrites arguments that look like POSIX paths, such as `-Dfoo=/bar`, into Windows paths. If that mangles a
 value in `RUN_TASK_JVM_ARGS` or after `--`, run the script with `MSYS_NO_PATHCONV=1`.
 
+In `RUN_TASK_JVM_ARGS` and `RUN_TASK_GRADLE_ARGS`, a backslash outside quotes escapes the next character, as on a shell
+command line. Quote Windows paths, or use forward slashes: `RUN_TASK_JVM_ARGS='"-Dfoo=C:\path"'`.
+
 ## Committing the script
 
 Consider adding the script to `.gitattributes` so it keeps LF line endings on every OS:
@@ -123,6 +127,9 @@ git update-index --chmod=+x runServer.sh
 
 The script depends only on a small launch format, which rarely changes. If a run-task update changes it, the script
 tells you to regenerate it.
+
+The script finds your build through paths relative to its own location, which is what lets it work in any checkout. If
+you move it, regenerate it with `--dir` instead.
 
 ## doFirst and doLast
 
@@ -142,13 +149,19 @@ something after the server stops, run it after the script exits instead.
 
 When an AI coding agent runs a run task through Gradle, the task logs a note pointing it to launch scripts. Agents are
 detected through the `AI_AGENT` environment variable or a vendor-specific one such as `CLAUDECODE`, `CODEX_THREAD_ID`,
-`GEMINI_CLI`, or `CURSOR_AGENT`. To change what happens, set the `xyz.jpenilla.run-task.agentGradleRun` Gradle property:
+`GEMINI_CLI`, or `CURSOR_AGENT`. To change what happens, set the `xyz.jpenilla.run-task.agentGradleRun`
+[Gradle property](https://docs.gradle.org/current/userguide/build_environment.html#sec:project_properties):
 
 | Value | When an agent runs a run task through Gradle |
 | ----- | -------------------------------------------- |
 | `note` | The task logs a note pointing to launch scripts. This is the default. |
 | `allow` | The task runs as usual, without the note. |
 | `deny` | The task fails with a message pointing to launch scripts. |
+
+```properties
+# gradle.properties
+xyz.jpenilla.run-task.agentGradleRun=deny
+```
 
 Launch scripts work either way.
 

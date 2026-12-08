@@ -23,9 +23,9 @@ to it. Only its Minecraft version comes from `runServer`; configure everything e
 | | `runFolia` |
 | - | ---------- |
 | Minecraft version | Same as `runServer` unless you set one. Folia doesn't release for every version Paper does, so set it if Folia doesn't have `runServer`'s version. |
-| Run directory | `run`, the same default as `runServer`, so they share it. If you change `runServer`'s, `runFolia` doesn't follow; set it on both (see [[Run Tasks|Run-Tasks#run-directories]]). |
+| Run directory | `run`, the same default as `runServer`, so they share it. If you change `runServer`'s, `runFolia` doesn't follow; set it on both (see [Run Tasks](Run-Tasks#run-directories)). |
 | Plugin jars | Your plugin's jar is detected and added. See [below](#plugin-jars) to inherit `runServer`'s instead. |
-| `downloadPlugins`, `args`, `jvmArgs` | Not shared. Use a [[shared download spec|Plugins#sharing-downloads-between-tasks]] to download the same plugins. |
+| `downloadPlugins`, `args`, `jvmArgs` | Not shared. Use a [shared download spec](Plugins#sharing-downloads-between-tasks) to download the same plugins. |
 | Server jars | Downloaded from Folia's own builds, and cleared with `cleanFoliaCache`. |
 
 ## Plugin jars
