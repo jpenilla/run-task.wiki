@@ -30,6 +30,9 @@ you can commit it.
 In multi-project builds, run the `generateLaunchScript` task of the project that owns the run task, for example
 `./gradlew :my-plugin:generateLaunchScript --task=runServer`.
 
+Scripts run Gradle through the [Gradle wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html), so the
+build needs `gradlew` in its root directory.
+
 ## Using a script
 
 ```shell
