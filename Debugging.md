@@ -1,16 +1,31 @@
-# IntelliJ IDEA
-IntelliJ's Gradle integration allows running Gradle tasks with debugging out of the box, and it will automatically attach to the correct JVM.
+## IntelliJ IDEA
 
-### Hot-swap
-Many JVMs implement basic hot-swap support out of the box. However, the JetBrains runtime includes enhanced redefinition features such as adding and removing methods. See below for instructions to use the JetBrains runtime.
+IntelliJ IDEA can debug Gradle tasks out of the box: run a run task in debug mode from the Gradle tool window
+(or a run configuration), and the debugger attaches to the server's JVM automatically. Since IntelliJ IDEA 2024.3,
+you can profile run tasks the same way.
 
-If you are using Shadow to relocate dependencies, you may need to disable relocations or create a separate artifact without relocations for hot-swap to work properly.
+## Other IDEs and launch scripts
+
+Gradle's `--debug-jvm` option starts a run task with a debugger listening on port 5005, waiting for you to attach with
+your IDE's remote debugging:
+
+```shell
+./gradlew runServer --debug-jvm
+```
+
+[[Launch scripts|Launch-Scripts#debugging-and-jvm-options]] have `--debug`, `--debug-wait`, and `--debug-connect` options for the same.
+
+## Hot-swap
+
+Most JVMs support basic hot-swap, like changing method bodies, out of the box. The JetBrains Runtime goes further and
+allows changes like adding and removing methods. To run your run tasks on it, add a toolchain resolver and set the
+tasks' Java launcher:
 
 `settings.gradle.kts`
 ```kotlin
 plugins {
   // add toolchain resolver
-  id("org.gradle.toolchains.foojay-resolver-convention") version "0.9.0"
+  id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 ```
 
@@ -19,8 +34,11 @@ plugins {
 tasks.withType(xyz.jpenilla.runtask.task.AbstractRun::class) {
   javaLauncher = javaToolchains.launcherFor { 
     vendor = JvmVendorSpec.JETBRAINS
-    languageVersion = JavaLanguageVersion.of(21)
+    languageVersion = JavaLanguageVersion.of(25)
   }
   jvmArgs("-XX:+AllowEnhancedClassRedefinition")
 }
 ```
+
+If you use Shadow to relocate dependencies, hot-swap may need a jar without relocations, either by disabling them or
+by running a separate unrelocated jar.

@@ -1,0 +1,152 @@
+> [!NOTE]
+> Launch scripts are in development and not in a release yet. See [#167](https://github.com/jpenilla/run-task/pull/167).
+
+Running a server through a Gradle task works, but Gradle sits between your terminal and the server: its output mixes
+with the server's, the server's console doesn't get a real terminal (so no tab completion or command history), and
+stopping Gradle doesn't always stop the server cleanly.
+
+A launch script fixes this. It uses Gradle to bring everything up to date (your plugin jar, the server jar, downloaded
+plugins, etc.), then starts the server directly with `exec`, configured exactly as the run task would have run it. The
+output is only the server's, console input goes straight to the server, and signals and exit codes behave as expected.
+
+## Generating a script
+
+Generate a script for any run task, with no build script changes needed:
+
+```shell
+./gradlew generateLaunchScript --task=runServer
+```
+
+This writes a POSIX sh script named `runServer.sh` to the project directory. It contains no machine-specific paths, so
+you can commit it.
+
+| Option | Description |
+| ------ | ----------- |
+| `--task=<task>` | The run task to generate a script for (required). A task name, or a task path in the same project. |
+| `--name=<name>` | The script's file name. Defaults to `<task>.sh`. |
+| `--dir=<dir>` | Where to write the script, relative to the project directory. Defaults to the project directory. |
+
+In multi-project builds, run the `generateLaunchScript` task of the project that owns the run task, for example
+`./gradlew :my-plugin:generateLaunchScript --task=runServer`.
+
+## Using a script
+
+```shell
+./runServer.sh                      # build with Gradle, then run the server
+./runServer.sh -- --port 25566      # arguments after -- go to the server
+./runServer.sh --no-build           # skip Gradle and reuse the last prepared launch
+./runServer.sh --prepare            # only build and prepare, then exit
+./runServer.sh --print-command      # print the launch command instead of running it
+```
+
+Each place the script starts something has its own way to pass it extra arguments:
+
+| To pass | Use | Example |
+| ------- | --- | ------- |
+| Arguments to the server | `--` | `./runServer.sh -- --port 25566` |
+| JVM options to the server | `RUN_TASK_JVM_ARGS` | `RUN_TASK_JVM_ARGS=-Xmx4G ./runServer.sh` |
+| Arguments to Gradle | `RUN_TASK_GRADLE_ARGS` | `RUN_TASK_GRADLE_ARGS=--offline ./runServer.sh` |
+
+For Gradle's own JVM options, pass `-Dorg.gradle.jvmargs=...` in `RUN_TASK_GRADLE_ARGS`. The script refuses to run when
+`JDK_JAVA_OPTIONS` is set, since `java` would apply it to both Gradle and the server.
+
+The exit code is Gradle's if the build fails, `2` for invalid usage, and the server's own exit code otherwise.
+
+## Debugging and JVM options
+
+The script can start the server with a debugger agent, in any of the JVM's connection modes. Each option accepts an
+address as a port or `HOST:PORT`, and defaults to `localhost:5005`.
+
+| Option | The server... | Use it to |
+| ------ | ------------- | --------- |
+| `--debug` | listens for a debugger and starts right away | attach whenever you want |
+| `--debug-wait` | listens for a debugger and waits for it before starting | debug startup, like plugin loading |
+| `--debug-connect` | connects to a debugger that's already listening, and waits for it to resume | keep a debugger listening while you restart the server, or debug a server that can't accept connections, like one in a container |
+
+```shell
+./runServer.sh --debug              # debugger on localhost:5005
+./runServer.sh --debug=5006         # debugger on localhost:5006
+./runServer.sh --debug-wait         # wait for a debugger before starting
+./runServer.sh --debug-connect      # connect to a debugger listening on localhost:5005
+```
+
+To attach, use your IDE's remote debugging, such as IntelliJ IDEA's **Remote JVM Debug** run configuration: in
+**Attach** mode for `--debug` and `--debug-wait`, or **Listen** mode for `--debug-connect` (turn on auto restart to keep
+it listening between runs). Hot-swap works over the attached debugger too (see [[Debugging]]).
+
+If the run task already configures a debugger agent, through its `jvmArgs` or Gradle's `--debug-jvm`, or one is set in
+`RUN_TASK_JVM_ARGS` or `JAVA_TOOL_OPTIONS`, the script stops with an error instead of starting a second one.
+
+Other JVM options go in `RUN_TASK_JVM_ARGS`. For example, to record a
+[Java Flight Recorder](https://docs.oracle.com/en/java/javase/25/jfapi/) profile you can open in IntelliJ IDEA:
+
+```shell
+RUN_TASK_JVM_ARGS='-XX:StartFlightRecording=filename=server.jfr' ./runServer.sh
+```
+
+The recording is written to the run directory. IntelliJ IDEA's profiler can also attach to the running server directly.
+
+## Windows
+
+Run the script from Git Bash. For a fully interactive console (tab completion, command history), use Git Bash inside
+Windows Terminal; Git Bash's default window (mintty) doesn't give programs like Java a real console.
+
+## Committing the script
+
+Consider adding the script to `.gitattributes` so it keeps LF line endings on every OS:
+
+```gitattributes
+/runServer.sh text eol=lf
+```
+
+If you generated it on Windows, mark it as executable so it runs on Linux and macOS:
+
+```shell
+git update-index --chmod=+x runServer.sh
+```
+
+The script depends only on a small launch format, which rarely changes. If a run-task update changes it, the script
+tells you to regenerate it.
+
+## doFirst and doLast
+
+The script runs the run task through Gradle to prepare the launch, so the task's actions run then, before the server
+starts:
+
+| Action | Through Gradle | Through the script | With `--no-build` |
+| ------ | -------------- | ------------------ | ----------------- |
+| `doFirst { }` | Before the server starts | Before the server starts | Doesn't run |
+| `doLast { }` | After the server stops | **Before the server starts** | Doesn't run |
+
+So `doFirst` works for preparing files, like the bStats example in
+[[Configuring Run Tasks|Configuring-Run-Tasks#server-settings]], but `doLast` can't react to the server stopping. To do
+something after the server stops, run it after the script exits instead.
+
+## AI coding agents
+
+When an AI coding agent runs a run task through Gradle, the task logs a note pointing it to launch scripts. Agents are
+detected through the `AI_AGENT` environment variable or a vendor-specific one such as `CLAUDECODE`, `CODEX_THREAD_ID`,
+`GEMINI_CLI`, or `CURSOR_AGENT`. To change what happens, set the `xyz.jpenilla.run-task.agentGradleRun` Gradle property:
+
+| Value | When an agent runs a run task through Gradle |
+| ----- | -------------------------------------------- |
+| `note` | The task logs a note pointing to launch scripts. This is the default. |
+| `allow` | The task runs as usual, without the note. |
+| `deny` | The task fails with a message pointing to launch scripts. |
+
+Launch scripts work either way.
+
+## How it works
+
+When the script runs Gradle, the run task does all of its usual preparation, then writes the launch files to
+`build/run-task/launch/<task>/` instead of starting the server:
+
+| File | Contents |
+| ---- | -------- |
+| `launch.sh` | The launcher the script runs. It changes to the run directory, applies the run task's environment changes, and `exec`s Java. |
+| `launch.args` | The Java arguments as a [Java argument file](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html#java-command-line-argument-files). On Windows, the launcher passes arguments through it. |
+
+These files are machine-specific and are rewritten on every run, so don't commit them.
+
+Environment changes made by the run task (for example `environment("FOO", "bar")` or `environment.remove("FOO")`)
+are applied on top of the environment the script is started from.
