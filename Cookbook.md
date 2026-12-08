@@ -1,19 +1,15 @@
 Run tasks aren't only for starting a server to play around on. Because they're ordinary Gradle tasks, a build can run a
-server, let a plugin do some work, and check the result, all unattended. These recipes come from real projects.
+server unattended, let a plugin do some work, then check or use the result. run-task has nothing specific for this; it's
+built from the same task options as everything else.
 
-## The pattern
-
-1. A plugin checks a system property to know it's in an automated run.
-2. It does its work, writes a result file into the run directory, and shuts the server down.
-3. The run task deletes any old result in `doFirst`, and fails the build in `doLast` if the result is missing or
-   reports a failure.
-
-The plugin can be your real plugin, or a small helper plugin built in the same project and added with `pluginJars`, so
-your real plugin needs no test-only code.
+Here are two examples from real projects. They show one way to do it, not the only one; adapt them to your build.
 
 ## Smoke tests in CI
 
-Start the server with your plugin, and fail the build if the plugin doesn't enable. The plugin:
+Start the server with your plugin, and fail the build if the plugin doesn't enable. The plugin writes a marker file when
+it enables and shuts the server down; the build deletes the marker in `doFirst` and fails in `doLast` if it's missing.
+
+The plugin:
 
 ```java
 @Override
@@ -67,3 +63,10 @@ task prepares a fresh run directory (`server.properties` with a fixed seed, plug
 squaremap. Each run ends by writing a result file, and a final task assembles the rendered maps into one site.
 
 See [squaremap's demo build](https://github.com/jpenilla/squaremap/blob/master/demo/build.gradle.kts).
+
+## Other ideas
+
+- Put test-only code in a small helper plugin built in the same project and added with `pluginJars`, so your real
+  plugin stays clean.
+- Run the server through a [[launch script|Launch-Scripts]] and do the checks after it exits, since `doLast` runs before
+  the server starts there.

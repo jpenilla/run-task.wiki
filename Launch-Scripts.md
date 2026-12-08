@@ -6,8 +6,8 @@ with the server's, the server's console doesn't get a real terminal (so no tab c
 stopping Gradle doesn't always stop the server cleanly.
 
 A launch script fixes this. It uses Gradle to bring everything up to date (your plugin jar, the server jar, downloaded
-plugins, etc.), then starts the server directly with `exec`, configured exactly as the run task would have run it. The
-output is only the server's, console input goes straight to the server, and signals and exit codes behave as expected.
+plugins, etc.), then starts the server directly with `exec`, configured exactly as the run task would have run it.
+Console input goes straight to the server, and signals and exit codes behave as expected.
 
 ## Generating a script
 
@@ -36,7 +36,7 @@ In multi-project builds, run the `generateLaunchScript` task of the project that
 ./runServer.sh -- --port 25566      # arguments after -- go to the server
 ./runServer.sh --no-build           # skip Gradle and reuse the last prepared launch
 ./runServer.sh --prepare            # only build and prepare, then exit
-./runServer.sh --print-command      # print the launch command instead of running it
+./runServer.sh --print-command      # build with Gradle, then print the launch command instead of running the server
 ```
 
 Each place the script starts something has its own way to pass it extra arguments:
@@ -47,10 +47,16 @@ Each place the script starts something has its own way to pass it extra argument
 | JVM options to the server | `RUN_TASK_JVM_ARGS` | `RUN_TASK_JVM_ARGS=-Xmx4G ./runServer.sh` |
 | Arguments to Gradle | `RUN_TASK_GRADLE_ARGS` | `RUN_TASK_GRADLE_ARGS=--offline ./runServer.sh` |
 
+Both variables are split on whitespace, without quoting. Options in `RUN_TASK_JVM_ARGS` go after the run task's own JVM
+arguments, so they override them; for example, `-Xmx4G` replaces a heap size the build sets.
+
 For Gradle's own JVM options, pass `-Dorg.gradle.jvmargs=...` in `RUN_TASK_GRADLE_ARGS`. The script refuses to run when
 `JDK_JAVA_OPTIONS` is set, since `java` would apply it to both Gradle and the server.
 
-The exit code is Gradle's if the build fails, `2` for invalid usage, and the server's own exit code otherwise.
+Gradle's build output is shown before the server starts. To hide it, pass `--quiet` in `RUN_TASK_GRADLE_ARGS`.
+
+The exit code is Gradle's if the build fails, `2` for invalid usage, `1` if the script can't launch (for example,
+missing launch files or a debugger conflict), and the server's own exit code otherwise.
 
 ## Debugging and JVM options
 
@@ -90,6 +96,8 @@ The recording is written to the run directory. IntelliJ IDEA's profiler can also
 
 Run the script from Git Bash. For a fully interactive console (tab completion, command history), use Git Bash inside
 Windows Terminal; Git Bash's default window (mintty) doesn't give programs like Java a real console.
+
+On Windows, the server needs Java 9 or newer; with Java 8, preparing the launch fails with an error.
 
 ## Committing the script
 
@@ -144,7 +152,11 @@ When the script runs Gradle, the run task does all of its usual preparation, the
 | File | Contents |
 | ---- | -------- |
 | `launch.sh` | The launcher the script runs. It changes to the run directory, applies the run task's environment changes, and `exec`s the run task's Java. |
-| `launch.args` | The Java arguments as a [Java argument file](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html#java-command-line-argument-files). On Windows, the launcher passes arguments through it. |
+| `jvm.args` | The run task's JVM arguments, as a [Java argument file](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html#java-command-line-argument-files). |
+| `main.args` | The jar or classpath and main class, then the server arguments, as a Java argument file. |
+| `format` | The launch format version, written last. The script checks it matches its own, and asks you to regenerate the script if not. |
+
+On Windows, the launcher passes Java's arguments through the argument files, with `RUN_TASK_JVM_ARGS` between them.
 
 These files are machine-specific and are rewritten on every run, so don't commit them.
 
