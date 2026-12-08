@@ -101,7 +101,15 @@ The recording is written to the run directory. IntelliJ IDEA's profiler can also
 ## Windows
 
 Run the script from Git Bash. For a fully interactive console (tab completion, command history), use Git Bash inside
-Windows Terminal; Git Bash's default window (mintty) doesn't give programs like Java a real console.
+Windows Terminal; Git Bash's default window (mintty) doesn't give programs like Java a real console. In Windows
+Terminal, open a **Git Bash** tab from the new tab dropdown, then run `./runServer.sh`.
+
+Running `.\runServer.sh` from PowerShell or Command Prompt opens it in a separate Git Bash window. To run it in the
+current window, start Git's `bash.exe` yourself (adjust the path if Git is installed elsewhere):
+
+```powershell
+& 'C:\Program Files\Git\bin\bash.exe' ./runServer.sh
+```
 
 On Windows, the server needs Java 9 or newer; with Java 8, preparing the launch fails with an error.
 
