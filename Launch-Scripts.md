@@ -37,7 +37,6 @@ In multi-project builds, run the `generateLaunchScript` task of the project that
 ./runServer.sh -- --port 25566      # arguments after -- go to the server
 ./runServer.sh --no-build           # skip Gradle and reuse the last prepared launch
 ./runServer.sh --prepare            # only build and prepare, then exit
-./runServer.sh --print-command      # build with Gradle, then print the launch command instead of running the server
 ```
 
 Each place the script starts something has its own way to pass it extra arguments:
@@ -48,11 +47,12 @@ Each place the script starts something has its own way to pass it extra argument
 | JVM options to the server | `RUN_TASK_JVM_ARGS` | `RUN_TASK_JVM_ARGS=-Xmx4G ./runServer.sh` |
 | Arguments to Gradle | `RUN_TASK_GRADLE_ARGS` | `RUN_TASK_GRADLE_ARGS=--offline ./runServer.sh` |
 
-Both variables are split on whitespace, without quoting. Options in `RUN_TASK_JVM_ARGS` go after the run task's own JVM
-arguments, so they override them; for example, `-Xmx4G` replaces a heap size the build sets.
+Both variables are split like a shell command line, so quote values that contain spaces; nothing in them is
+expanded. Options in `RUN_TASK_JVM_ARGS` go after the run task's own JVM arguments, so they override them; for example,
+`-Xmx4G` replaces a heap size the build sets.
 
-For Gradle's own JVM options, pass `-Dorg.gradle.jvmargs=...` in `RUN_TASK_GRADLE_ARGS`. The script refuses to run when
-`JDK_JAVA_OPTIONS` is set, since `java` would apply it to both Gradle and the server.
+For Gradle's own JVM options, pass `-Dorg.gradle.jvmargs=...` in `RUN_TASK_GRADLE_ARGS`, quoted if it has several:
+`RUN_TASK_GRADLE_ARGS='"-Dorg.gradle.jvmargs=-Xmx2G -XX:+UseG1GC"'`.
 
 Gradle's build output is shown before the server starts. To hide it, pass `--quiet` in `RUN_TASK_GRADLE_ARGS`.
 
@@ -82,7 +82,8 @@ To attach, use your IDE's remote debugging, such as IntelliJ IDEA's **Remote JVM
 it listening between runs). Hot-swap works over the attached debugger too (see [[Debugging]]).
 
 If the run task already configures a debugger agent, through its `jvmArgs` or Gradle's `--debug-jvm`, or one is set in
-`RUN_TASK_JVM_ARGS` or `JAVA_TOOL_OPTIONS`, the script stops with an error instead of starting a second one.
+`RUN_TASK_JVM_ARGS`, `JAVA_TOOL_OPTIONS` or `JDK_JAVA_OPTIONS`, the script stops with an error instead of starting a
+second one.
 
 Other JVM options go in `RUN_TASK_JVM_ARGS`. For example, to record a
 [Java Flight Recorder](https://docs.oracle.com/en/java/javase/25/jfapi/) profile you can open in IntelliJ IDEA:
