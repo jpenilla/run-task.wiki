@@ -99,6 +99,9 @@ Windows Terminal; Git Bash's default window (mintty) doesn't give programs like 
 
 On Windows, the server needs Java 9 or newer; with Java 8, preparing the launch fails with an error.
 
+Git Bash rewrites arguments that look like POSIX paths, such as `-Dfoo=/bar`, into Windows paths. If that mangles a
+value in `RUN_TASK_JVM_ARGS` or after `--`, run the script with `MSYS_NO_PATHCONV=1`.
+
 ## Committing the script
 
 Consider adding the script to `.gitattributes` so it keeps LF line endings on every OS:
