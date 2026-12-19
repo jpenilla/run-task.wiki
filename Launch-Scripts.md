@@ -1,6 +1,3 @@
-> [!NOTE]
-> Launch scripts are in development and not in a release yet. See [#167](https://github.com/jpenilla/run-task/pull/167).
-
 Running a server through a Gradle task works, but Gradle sits between your terminal and the server: its output mixes
 with the server's, the server's console doesn't get a real terminal (so no tab completion or command history), and
 stopping Gradle doesn't always stop the server cleanly.
